@@ -1,0 +1,204 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Arc diagram showing sector-to-attack relationships.",
+  "width": 560,
+  "height": 260,
+  "padding": 0,
+  "autosize": "none",
+  "signals": [
+    {
+      "name": "baseY",
+      "update": "height - 26"
+    }
+  ],
+  "data": [
+    {
+      "name": "nodes",
+      "values": [
+        {
+          "id": "Health",
+          "group": "sector",
+          "order": 0
+        },
+        {
+          "id": "Finance",
+          "group": "sector",
+          "order": 1
+        },
+        {
+          "id": "Government",
+          "group": "sector",
+          "order": 2
+        },
+        {
+          "id": "Phishing",
+          "group": "attack",
+          "order": 3
+        },
+        {
+          "id": "BEC",
+          "group": "attack",
+          "order": 4
+        },
+        {
+          "id": "Ransomware",
+          "group": "attack",
+          "order": 5
+        }
+      ],
+      "transform": [
+        {
+          "type": "formula",
+          "as": "x",
+          "expr": "40 + datum.order * ((width - 80) / 5)"
+        }
+      ]
+    },
+    {
+      "name": "links",
+      "values": [
+        {
+          "source": "Health",
+          "target": "Phishing",
+          "weight": 106
+        },
+        {
+          "source": "Health",
+          "target": "Ransomware",
+          "weight": 79
+        },
+        {
+          "source": "Finance",
+          "target": "Phishing",
+          "weight": 131
+        },
+        {
+          "source": "Finance",
+          "target": "BEC",
+          "weight": 103
+        },
+        {
+          "source": "Government",
+          "target": "Phishing",
+          "weight": 99
+        },
+        {
+          "source": "Government",
+          "target": "Ransomware",
+          "weight": 67
+        }
+      ],
+      "transform": [
+        {
+          "type": "lookup",
+          "from": "nodes",
+          "key": "id",
+          "fields": [
+            "source"
+          ],
+          "as": [
+            "sourceNode"
+          ]
+        },
+        {
+          "type": "lookup",
+          "from": "nodes",
+          "key": "id",
+          "fields": [
+            "target"
+          ],
+          "as": [
+            "targetNode"
+          ]
+        }
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "type": "path",
+      "clip": true,
+      "from": {
+        "data": "links"
+      },
+      "encode": {
+        "update": {
+          "stroke": {
+            "value": "#8BB1B8"
+          },
+          "strokeOpacity": {
+            "value": 0.55
+          },
+          "strokeWidth": {
+            "signal": "1 + datum.weight / 35"
+          },
+          "fill": {
+            "value": null
+          },
+          "path": {
+            "signal": "'M' + datum.sourceNode.x + ',' + baseY + ' Q' + ((datum.sourceNode.x + datum.targetNode.x) / 2) + ',' + (baseY - abs(datum.targetNode.x - datum.sourceNode.x) * 0.95) + ' ' + datum.targetNode.x + ',' + baseY"
+          },
+          "tooltip": {
+            "signal": "datum.source + ' -> ' + datum.target + ': ' + datum.weight"
+          }
+        }
+      }
+    },
+    {
+      "type": "symbol",
+      "from": {
+        "data": "nodes"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "field": "x"
+          },
+          "y": {
+            "signal": "baseY"
+          },
+          "size": {
+            "value": 460
+          },
+          "fill": {
+            "signal": "datum.group === 'sector' ? '#012A45' : '#6FBCC0'"
+          },
+          "stroke": {
+            "value": "#ffffff"
+          },
+          "strokeWidth": {
+            "value": 1.2
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "nodes"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "field": "x"
+          },
+          "y": {
+            "signal": "baseY + 28"
+          },
+          "text": {
+            "field": "id"
+          },
+          "align": {
+            "value": "center"
+          },
+          "fill": {
+            "value": "#012A45"
+          },
+          "fontSize": {
+            "value": 14
+          }
+        }
+      }
+    }
+  ]
+}

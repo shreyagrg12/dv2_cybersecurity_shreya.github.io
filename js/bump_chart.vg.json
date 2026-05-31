@@ -1,0 +1,226 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 560,
+  "height": 320,
+  "data": {
+    "values": [
+      {
+        "year": "2021",
+        "sector": "Health",
+        "rank": 2
+      },
+      {
+        "year": "2022",
+        "sector": "Health",
+        "rank": 1
+      },
+      {
+        "year": "2023",
+        "sector": "Health",
+        "rank": 1
+      },
+      {
+        "year": "2024",
+        "sector": "Health",
+        "rank": 2
+      },
+      {
+        "year": "2021",
+        "sector": "Finance",
+        "rank": 1
+      },
+      {
+        "year": "2022",
+        "sector": "Finance",
+        "rank": 2
+      },
+      {
+        "year": "2023",
+        "sector": "Finance",
+        "rank": 2
+      },
+      {
+        "year": "2024",
+        "sector": "Finance",
+        "rank": 1
+      },
+      {
+        "year": "2021",
+        "sector": "Government",
+        "rank": 3
+      },
+      {
+        "year": "2022",
+        "sector": "Government",
+        "rank": 3
+      },
+      {
+        "year": "2023",
+        "sector": "Government",
+        "rank": 3
+      },
+      {
+        "year": "2024",
+        "sector": "Government",
+        "rank": 3
+      },
+      {
+        "year": "2021",
+        "sector": "Education",
+        "rank": 4
+      },
+      {
+        "year": "2022",
+        "sector": "Education",
+        "rank": 4
+      },
+      {
+        "year": "2023",
+        "sector": "Education",
+        "rank": 5
+      },
+      {
+        "year": "2024",
+        "sector": "Education",
+        "rank": 4
+      },
+      {
+        "year": "2021",
+        "sector": "Retail",
+        "rank": 5
+      },
+      {
+        "year": "2022",
+        "sector": "Retail",
+        "rank": 5
+      },
+      {
+        "year": "2023",
+        "sector": "Retail",
+        "rank": 4
+      },
+      {
+        "year": "2024",
+        "sector": "Retail",
+        "rank": 5
+      }
+    ]
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "line",
+        "strokeWidth": 3,
+        "point": {
+          "filled": true,
+          "size": 100
+        }
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal",
+          "axis": {
+            "title": "Year",
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "field": "rank",
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              5.5,
+              0.5
+            ]
+          },
+          "axis": {
+            "title": "Rank (1 = highest)",
+            "tickMinStep": 1
+          }
+        },
+        "color": {
+          "field": "sector",
+          "type": "nominal",
+          "title": "Sector",
+          "scale": {
+            "range": [
+              "#012A45",
+              "#2F6D8E",
+              "#6FBCC0",
+              "#8BB1B8",
+              "#E86B6F"
+            ]
+          }
+        },
+        "detail": {
+          "field": "sector"
+        },
+        "tooltip": [
+          {
+            "field": "sector",
+            "type": "nominal"
+          },
+          {
+            "field": "year",
+            "type": "nominal"
+          },
+          {
+            "field": "rank",
+            "type": "quantitative"
+          }
+        ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum.year == '2024'"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 7,
+        "fontSize": 15,
+        "fontWeight": "bold"
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal",
+          "axis": {
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "field": "rank",
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              5.5,
+              0.5
+            ]
+          }
+        },
+        "text": {
+          "field": "sector"
+        },
+        "color": {
+          "field": "sector",
+          "type": "nominal",
+          "legend": null
+        }
+      }
+    }
+  ],
+  "config": {
+    "axis": {
+      "grid": false,
+      "domain": false,
+      "tickColor": "#D1D1D6",
+      "labelColor": "#3A3A3C",
+      "titleColor": "#3A3A3C"
+    }
+  }
+}

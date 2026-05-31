@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Australian Cybersecurity Insights</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega@5.20.2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.1.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.17.0"></script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap");
+
+      :root {
+        --bg-0: #f7f6f3;
+        --bg-1: #f2f1ed;
+        --ink-0: #191b20;
+        --ink-1: #373a44;
+        --ink-2: #8FA2AD;
+        --line: #d7d9e1;
+        --line-soft: #e8e9ef;
+        --accent-a: #012A45;
+        --accent-b: #6FBCC0;
+        --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      }
+
+      .vega-embed,
+      .vega-embed > div,
+      .vega-embed canvas,
+      .vega-embed svg {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: block;
+      }
+
+      /* header logo sizing */
+      .header-logo {
+        width: 140px !important;
+        height: 140px !important;
+        display: block;
+        object-fit: contain;
+      }
+      header { position: relative; }
+      .header-image-right {
+        position: absolute;
+        right: 28px;
+        top: 22px;
+        width: 140px;
+        height: auto;
+        object-fit: contain;
+        pointer-events: none;
+      }
+      /* tighter header title spacing */
+      header h1 {
+        margin-top: 0 !important;
+        margin-bottom: 6px !important;
+        line-height: 1.02 !important;
+      }
+      header .chapter-kicker { margin-top: 0 !important; }
+
+      body {
+        background: linear-gradient(135deg, #bfe9ea 0%, #86d6d8 50%, #5aa0c0 100%);
+        background-repeat: no-repeat;
+        background-size: cover;
+        background-attachment: fixed;
+        font-family:
+          "Plus Jakarta Sans",
+          ui-sans-serif,
+          system-ui,
+          -apple-system,
+          Segoe UI,
+          sans-serif;
+        color: var(--ink-0);
+      }
+      main h2,
+      main h3,
+      main p {
+        text-wrap: balance;
+      }
+      h1, h2, h3 { letter-spacing: -0.03em; }
+      p { color: var(--ink-1); }
+      h2 { text-wrap: pretty; }
+      .chapter-title {
+        color: #1b1d22 !important;
+        line-height: 1.2;
+        text-wrap: pretty;
+        font-weight: 800;
+        text-shadow: 0 1px 0 rgba(255,255,255,0.77);
+      }
+      main h3 {
+        color: #1b1d22 !important;
+        line-height: 1.18;
+      }
+
+      .eyebrow-mono {
+        font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        letter-spacing: 0.16em;
+      }
+      .chapter-kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 4px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid #9fb7cf;
+        background: linear-gradient(180deg, #f2f8ff 0%, #e6f1ff 100%);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      }
+      .chapter-badge {
+        display: inline-flex;
+        height: 36px;
+        min-width: 36px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        border: 1px solid #1f4f76;
+        background: #0a3b61;
+        color: #f7fbff;
+        font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1;
+      }
+      .chapter-label {
+        margin: 0;
+        color: #1f3f5e;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .chart-panel .mb-3 p {
+        font-size: 16px !important;
+        line-height: 1.5 !important;
+        font-weight: 500;
+        color: #4f5966;
+      }
+
+      .chart-panel {
+        transition:
+          transform 260ms var(--ease-out),
+          box-shadow 260ms var(--ease-out),
+          border-color 260ms var(--ease-out);
+        border: 1px solid color-mix(in oklab, var(--line) 75%, white 25%);
+        background-color: rgba(255,255,255,0.93) !important;
+      }
+      .chart-panel:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 18px 46px rgba(38, 45, 79, 0.1);
+        border-color: color-mix(in oklab, var(--accent-a) 34%, var(--line) 66%);
+      }
+      .chart-frame {
+        min-height: 340px;
+      }
+      #arc_diagram.chart-frame {
+        min-height: 320px;
+      }
+      #circle_packing.chart-frame {
+        min-height: 380px;
+      }
+      #sunburst.chart-frame {
+        min-height: 420px;
+      }
+      #symbol_map.chart-frame {
+        min-height: 420px;
+      }
+
+      .chart-row { display:grid; grid-template-columns: 3fr 1fr; gap:14px; align-items:stretch; }
+      .chart-row.arc-layout { grid-template-columns: 2.45fr 1fr; gap: 10px; }
+      .chart-row > .double-bezel { order: 1; }
+      .chart-row > .purpose-box { order: 2; }
+      .chart-row.reverse { grid-template-columns: 1fr 3fr; }
+      .chart-row.reverse > .purpose-box { order: 1; }
+      .chart-row.reverse > .double-bezel { order: 2; }
+      .purpose-box {
+        border: 1px solid var(--line-soft);
+        border-radius: 20px;
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(250,251,255,0.93) 100%);
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,0.83),
+          0 10px 24px rgba(31, 41, 89, 0.06);
+        padding: 16px;
+      }
+      .purpose-title {
+        font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+        font-size: 11px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: var(--ink-2);
+        font-weight: 600;
+        margin-bottom: 10px;
+      }
+      .purpose-box { font-size: 15px; line-height: 1.48; color: var(--ink-1); }
+      .purpose-box p {
+        margin: 0;
+        text-align: left;
+        text-wrap: pretty;
+        word-spacing: normal;
+      }
+      .annotation-chip { display:inline-block; padding:3px 8px; border-radius:999px; background:#eef2ff; color:#1d4ed8; font-size:11px; font-weight:700; margin-bottom:8px; }
+      @media (max-width: 1100px){ .chart-row, .chart-row.reverse { grid-template-columns: 1fr; } }
+      @media (max-width: 900px){
+        .purpose-box { font-size: 14px; }
+      }
+
+      #choropleth_world.chart-frame, #symbol_map.chart-frame {
+        animation: chartReveal 640ms cubic-bezier(0.23,1,0.32,1);
+      }
+      #symbol_map.chart-frame { overflow: visible !important; }
+      /* allow annotations to escape the chart frame so labels don't get cropped */
+      #annotated_line.chart-frame { overflow: visible !important; }
+      /* Make sure any Vega embed or SVG inside the annotated chart can escape clipping */
+      #annotated_line.chart-frame .vega-embed,
+      #annotated_line.chart-frame .vega-embed svg,
+      #annotated_line.chart-frame svg {
+        overflow: visible !important;
+      }
+      /* Also ensure the immediate wrapper doesn't clip */
+      .double-bezel > #annotated_line { overflow: visible !important; }
+      /* Allow the double-bezel wrapper to show overflow when it contains the annotated chart */
+      .double-bezel:has(#annotated_line) {
+        overflow: visible !important;
+      }
+      @keyframes chartReveal {
+        from { opacity: 0; transform: translateY(8px) scale(0.99); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      main > section {
+        border: 1px solid color-mix(in oklab, var(--line) 78%, white 22%) !important;
+        box-shadow:
+          0 16px 42px rgba(28, 34, 61, 0.08),
+          inset 0 1px 0 rgba(255,255,255,0.95) !important;
+      }
+
+      .double-bezel {
+        background:
+          linear-gradient(180deg, rgba(255,255,255,0.83) 0%, rgba(245,247,252,0.88) 100%);
+        border: 1px solid color-mix(in oklab, var(--line-soft) 82%, white 18%);
+        border-radius: 20px;
+        padding: 10px;
+        box-shadow:
+          inset 0 1px 0 rgba(255,255,255,0.8),
+          0 10px 26px rgba(30, 35, 65, 0.06);
+      }
+      .vibrant-card {
+        background: linear-gradient(180deg, rgba(111,188,192,0.15) 0%, rgba(1,42,69,0.1) 100%);
+        border-color: color-mix(in oklab, #6FBCC0 32%, var(--line-soft) 68%);
+      }
+      /* Section subheadings: match "Circle area shows concentration of exposed records." sizing, but make red */
+      main section h2 + p,
+      main section > h2 + p {
+        font-size: 18px !important;
+        line-height: 1.35 !important;
+        color: #b91c1c !important;
+        font-weight: 600 !important;
+        margin-top: 10px !important;
+        margin-bottom: 14px !important;
+      }
+    </style>
+  <body class="m-0 antialiased">
+    <div
+      class="mx-auto min-h-screen w-full max-w-[1440px] px-3 py-3 md:px-5 md:py-5"
+    >
+      <header
+        class="overflow-hidden rounded-[28px] border border-white/80 bg-gradient-to-b from-white to-[#F2F2F5] py-4 px-6 shadow-[0_14px_36px_rgba(0,0,0,0.08)] md:py-6 md:px-8"
+      >
+        <p
+          class="eyebrow-mono mb-3 inline-block rounded-full border border-[#CCD9E7] bg-white/70 px-3 py-1 text-xs font-semibold uppercase text-[#334E68]"
+        >
+          Australian Cybersecurity Briefing
+        </p>
+          <div class="title-row" style="display:flex;align-items:center;gap:12px;justify-content:space-between;">
+            <h1 class="m-0 text-4xl font-semibold leading-tight text-[#111113] md:text-5xl">
+              Australian Cybersecurity Insights and Data Breaches
+            </h1>
+          </div>
+          <p class="mt-0 text-base leading-relaxed text-[#515154] md:text-lg">
+            A concise story about Australian cyber risk patterns.
+          </p>
+              <img src="assets/protection.png" alt="header image" class="header-image-right" />
+      </header>
+
+      <section
+      class="mt-8 rounded-2xl border border-white/80 bg-white px-7 py-5 shadow-[0_8px_24px_rgba(0,0,0,0.06)] backdrop-blur"
+      >
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div class="flex min-h-[110px] h-full flex-col items-center justify-center text-center">
+            <p class="text-5xl font-bold text-[#7C4D10]">47%</p>
+            <p class="text-base text-[#515154]">Australians hit by cybercrime</p>
+          </div>
+          <div class="flex min-h-[110px] h-full flex-col items-center justify-center text-center">
+            <p class="text-5xl font-bold text-[#7C4D10]">&uarr; 280%</p>
+            <p class="text-base text-[#515154]">DDoS attacks on infrastructure</p>
+          </div>
+          <div class="flex min-h-[110px] h-full flex-col items-center justify-center text-center">
+            <p class="text-5xl font-bold text-[#7C4D10]">$80,850</p>
+            <p class="text-base text-[#515154]">business loss per incident</p>
+          </div>
+        </div>
+      </section>
+
+      <main class="mt-5 space-y-4">
+        <section
+          class="rounded-3xl border border-white/80 bg-white p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)] md:p-5"
+        >
+          <div class="chapter-kicker">
+            <span class="chapter-badge">01</span>
+            <p class="eyebrow-mono chapter-label">
+              The Global Picture
+            </p>
+          </div>
+          <h2 class="chapter-title m-0 text-4xl font-bold md:text-5xl">
+            Australia ranks high among exposed digital economies
+          </h2>
+          <div class="mt-4 chart-row">
+            <div class="double-bezel"><div id="choropleth_world" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+            <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This world map compares cyber exposure across major digital economies using victims per million people. Australia’s darker shading places it among the higher-exposure countries in this comparison set. The United States and United Kingdom also appear highly exposed, which gives useful context for Australia’s position. Lighter countries such as India and Japan indicate relatively lower exposure in this specific benchmark. The map is intended to anchor the story with an immediate global risk positioning view.</p></aside>
+          </div>
+        </section>
+
+        <section
+          class="rounded-3xl border border-white/80 bg-white p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)] md:p-5"
+        >
+          <div class="chapter-kicker">
+            <span class="chapter-badge">02</span>
+            <p class="eyebrow-mono chapter-label">
+              Australia Under Pressure
+            </p>
+          </div>
+          <h2 class="chapter-title m-0 text-4xl font-bold md:text-5xl">
+            Urban cyber pressure across Australia
+          </h2>
+          <p class="mt-2 text-[15px] leading-6 text-[#5d6470]">
+            City bubbles compare relative exposure at a glance.
+          </p>
+          <div class="mt-4 chart-row">
+            <div class="double-bezel"><div id="symbol_map" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+            <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This map translates national breach risk into city-level pressure points across Australia. Bubble size reflects exposed records, so larger circles represent more severe breach impact. Perth and Melbourne stand out as major concentration points in the current comparison period. Adelaide remains significant and contributes to a visible southern cluster of risk. Brisbane appears comparatively smaller, indicating lower relative exposure in this specific set.</p></aside>
+          </div>
+        </section>
+
+        <section
+          class="rounded-3xl border border-white/80 bg-white p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)] md:p-5"
+        >
+          <div class="chapter-kicker">
+            <span class="chapter-badge">03</span>
+            <p class="eyebrow-mono chapter-label">
+              Mechanisms of Harm
+            </p>
+          </div>
+          <h2 class="chapter-title m-0 text-4xl font-bold md:text-5xl">
+            Repeated mechanisms drive most damage across sectors
+          </h2>
+          <p class="mt-4 text-[15px] leading-7 text-[#515154]">
+            These views explain cause, linkage, and concentration patterns.
+          </p>
+          <div class="mt-6 grid grid-cols-1 gap-5">
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  Incident Burden by Category
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Category area encodes relative incident burden.</p>
+              </div>
+              <div class="chart-row">
+                <div class="double-bezel"><div id="treemap" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This treemap highlights where cyber incident pressure is most concentrated across mechanism categories. Large tiles such as BEC and credential stuffing immediately stand out as dominant contributors. Mid-sized blocks like ransomware and exploitation indicate persistent secondary pressure that still demands control investment. Smaller tiles, including lost device and wrong recipient, show recurring but lower-volume operational risks. Together, the distribution helps prioritise prevention resources toward the categories driving the highest burden.</p></aside>
+              </div>
+            </article>
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  Cause Structure of Breaches
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Rings separate high-level causes and sub-causes.</p>
+              </div>
+              <div class="chart-row reverse">
+                <div class="double-bezel"><div id="sunburst" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This sunburst separates breach causes into a clear hierarchy from broad families to specific drivers. The inner ring establishes the overall balance between malicious activity, human error, and system faults. The outer ring then exposes which sub-causes inside each family contribute the largest share. Prominent wedges such as phishing and credential theft indicate where targeted controls can reduce most harm. The structure turns a complex cause mix into an actionable prioritisation view.</p></aside>
+              </div>
+            </article>
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  Sector-to-Attack Pressure Links
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Arc thickness reflects pressure strength by link.</p>
+              </div>
+              <div class="chart-row arc-layout">
+                <div class="double-bezel"><div id="arc_diagram" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This arc diagram maps direct pressure links between industry sectors and attack types. Thicker arcs indicate stronger and more repeated targeting relationships in the observed period. The view helps identify where control uplift will deliver the highest risk reduction for each sector. For example, heavy links to phishing or ransomware suggest immediate hardening priorities. It is designed to support sector-specific mitigation choices rather than generic defence planning.</p></aside>
+              </div>
+            </article>
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  Concentration of Major Breaches
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Circle area shows concentration of exposed records.</p>
+              </div>
+              <div class="chart-row reverse">
+                <div class="double-bezel"><div id="circle_packing" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This circle-packing view shows how total exposed records are concentrated across major breach events. Larger circles represent organisations associated with greater record exposure. The dominance of one or two very large circles signals concentration risk from outsized incidents. Smaller circles still matter, but they contribute less to aggregate exposure than the top events. The pattern supports prioritising controls for high-impact breach scenarios and recovery readiness.</p></aside>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section
+          class="rounded-3xl border border-white/80 bg-white p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)] md:p-5"
+        >
+          <div class="chapter-kicker">
+            <span class="chapter-badge">04</span>
+            <p class="eyebrow-mono chapter-label">
+              Trajectory and Decision Signals
+            </p>
+          </div>
+          <h2 class="chapter-title m-0 text-4xl font-bold md:text-5xl">
+            Trends convert observations into practical priorities
+          </h2>
+          <p class="mt-4 text-[15px] leading-7 text-[#515154]">
+            These charts track momentum, intensity, cost, and rank movement.
+          </p>
+          <div class="mt-6 space-y-5">
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white/95 p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  Incident Momentum Over Time
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Yearly bars and points trace incident momentum.</p>
+              </div>
+              <div class="chart-row">
+                <div class="double-bezel"><div id="annotated_line" class="chart-frame w-full overflow-visible rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This timeline tracks annual incident momentum and makes directional shifts easy to read. Rising bars and points into 2022-23 highlight a clear surge period in reported activity. The slight decline afterward suggests easing, but incident levels remain elevated versus earlier years. Annotation focuses attention on the peak year so readers can anchor trend interpretation quickly. The chart supports planning decisions that account for both surge risk and persistent baseline pressure.</p></aside>
+              </div>
+            </article>
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white/95 p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  Persistent Sector Hotspots
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Darker cells indicate stronger recurring hotspots.</p>
+              </div>
+              <div class="chart-row reverse">
+                <div class="double-bezel"><div id="heatmap" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This heatmap highlights recurring hotspots between attack types and industry sectors. Darker cells mark combinations with consistently higher incident intensity. The pattern makes it easy to compare sector risk profiles at a glance without scanning raw numbers. Repeated dark cells suggest where defensive controls should be sustained, not just temporarily increased. The chart is intended to guide stable, long-run prioritisation across sectors.</p></aside>
+              </div>
+            </article>
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white/95 p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  How Financial Impact Accumulates
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Stacks show how category losses build yearly totals.</p>
+              </div>
+              <div class="chart-row">
+                <div class="double-bezel"><div id="stacked_bar" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This stacked bar chart explains how different cybercrime categories build total yearly financial losses. Each segment shows category contribution while full column height shows total annual impact. Even when category mix changes, the overall trend reveals persistent high cost exposure. It helps identify whether growth is broad-based or driven by a few categories. The view supports budget planning for prevention, response, and recovery programs.</p></aside>
+              </div>
+            </article>
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white/95 p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  Recent Risk Direction Shift
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Slope lines show directional rank movement.</p>
+              </div>
+              <div class="chart-row reverse">
+                <div class="double-bezel"><div id="slope_chart" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This slope chart compares sector risk rank movement between two points in time. Crossing lines immediately show which sectors are rising in risk and which are improving. A move toward rank 1 indicates intensifying pressure that may require faster intervention. Stable lines indicate persistent position and potential structural risk conditions. The chart is built to surface directional change rather than absolute incident volume.</p></aside>
+              </div>
+            </article>
+            <article
+              class="chart-panel rounded-3xl border border-white/80 bg-white/95 p-4 shadow-[0_10px_26px_rgba(0,0,0,0.06)]"
+            >
+              <div class="mb-3">
+                <h3 class="m-0 text-[2.15rem] font-bold text-[#1D1D1F]">
+                  Long-Run Sector Rank Movement
+                </h3>
+                <p class="mt-1 mb-3 text-[14px] leading-5 text-[#5d6470]">Bump lines track multi-year rank stability.</p>
+              </div>
+              <div class="chart-row">
+                <div class="double-bezel"><div id="bump_chart" class="chart-frame w-full overflow-hidden rounded-2xl"></div></div>
+                <aside class="purpose-box vibrant-card"><div class="purpose-title">Purpose</div><p class="m-0">This bump chart tracks sector rank trajectories across multiple years. It shows whether the top risk positions remain stable or rotate over time. Frequent swaps near the top indicate a competitive risk landscape requiring flexible controls. Consistent lower positions may still represent meaningful exposure, but with different urgency. The long-run view helps separate temporary fluctuations from persistent structural patterns.</p></aside>
+              </div>
+            </article>
+          </div>
+        </section>
+        <section class="rounded-3xl border border-white/80 bg-white p-5 shadow-[0_10px_26px_rgba(0,0,0,0.06)] md:p-6">
+          <p class="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#6E6E73]">
+            Metadata
+          </p>
+          <div class="grid grid-cols-1 gap-3 text-[15px] leading-7 text-[#3A3A3C] md:grid-cols-3">
+            <div><span class="font-semibold text-[#1D1D1F]">Author</span><br/>Shreya Garg</div>
+            <div><span class="font-semibold text-[#1D1D1F]">Date</span><br/>31 May 2026</div>
+            <div><span class="font-semibold text-[#1D1D1F]">Sources</span><br/>ACSC, OAIC, IBM, Surfshark</div>
+          </div>
+        </section>
+      </main>
+
+    </div>
+
+    <script src="js/chart-specs.bundle.js?v=20260529-0847"></script>
+    <script>
+      const chartSpecPaths = {
+        choropleth_world: "js/choropleth_world.vg.json",
+        symbol_map: "js/symbol_map.vg.json",
+        treemap: "js/treemap.vg.json",
+        sunburst: "js/sunburst.vg.json",
+        arc_diagram: "js/arc_diagram.vg.json",
+        circle_packing: "js/circle_packing.vg.json",
+        annotated_line: "js/annotated_line.vg.json",
+        heatmap: "js/heatmap.vg.json",
+        stacked_bar: "js/stacked_bar.vg.json",
+        slope_chart: "js/slope_chart.vg.json",
+        bump_chart: "js/bump_chart.vg.json",
+      };
+      const chartSpecVersion = "20260531-4";
+      const alwaysFetchFromJson = new Set(["symbol_map", "sunburst", "arc_diagram", "annotated_line", "heatmap", "slope_chart", "bump_chart"]);
+      async function mount(id) {
+        let spec = (window.CHART_SPECS || {})[id];
+        if (alwaysFetchFromJson.has(id)) {
+          try {
+            const response = await fetch(
+              `${chartSpecPaths[id]}?v=${chartSpecVersion}`,
+            );
+            if (response.ok) {
+              spec = await response.json();
+            }
+          } catch (_) {}
+        }
+        if (!spec) return;
+        const cloned = JSON.parse(JSON.stringify(spec));
+        const isVegaLite =
+          typeof cloned.$schema === "string" &&
+          cloned.$schema.includes("vega-lite");
+        if (isVegaLite) {
+          cloned.width = "container";
+          cloned.height = id === "symbol_map" ? 420 : 360;
+          cloned.autosize = { type: "fit", contains: "padding" };
+        } else {
+          cloned.width = 640;
+          cloned.height =
+            id === "circle_packing" || id === "sunburst" ? 420 : id === "arc_diagram" ? 300 : 360;
+          cloned.autosize = "fit";
+        }
+        // Apply legend defaults: larger labels, horizontal layout, no truncation
+        cloned.config = cloned.config || {};
+        cloned.config.legend = Object.assign({}, cloned.config.legend || {}, {
+          labelFontSize: 13,
+          titleFontSize: 14,
+          direction: 'vertical',
+          // increase label pixel limit so longer names render fully
+          labelLimit: 400
+        });
+        try {
+          await vegaEmbed("#" + id, cloned, {
+            actions: false,
+            renderer: "svg",
+            hover: true,
+          });
+          const root = document.querySelector("#" + id + " svg");
+          if (root) {
+            const marks = root.querySelectorAll(
+              "path, rect, circle, polygon, line, area",
+            );
+            marks.forEach((mark) => {
+              mark.style.transition =
+                "opacity 140ms ease-out, filter 140ms ease-out";
+              mark.addEventListener("mouseenter", () => {
+                mark.style.opacity = "0.88";
+                mark.style.filter = "brightness(1.06)";
+              });
+              mark.addEventListener("mouseleave", () => {
+                mark.style.opacity = "";
+                mark.style.filter = "";
+              });
+            });
+            // Prevent legend labels from wrapping: keep them on a single line
+            const legendTexts = root.querySelectorAll('.legend text, .legend-label, g.legend text');
+            legendTexts.forEach((t) => {
+              try {
+                t.style.whiteSpace = 'nowrap';
+                t.style.overflow = 'visible';
+                t.setAttribute('xml:space', 'preserve');
+              } catch (e) {}
+            });
+          }
+        } catch (err) {
+          const el = document.getElementById(id);
+          if (el)
+            el.innerHTML =
+              '<div style="display:flex;align-items:center;justify-content:center;height:100%;color:#8a1538;font-weight:600;">Chart failed to render</div>';
+          console.error("Render error for", id, err);
+        }
+      }
+      Object.keys(chartSpecPaths).forEach((id) => mount(id));
+    </script>
+  </body>
+</html>

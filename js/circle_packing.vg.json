@@ -1,0 +1,193 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Circle packing of organisation-level exposed records.",
+  "width": 560,
+  "height": 320,
+  "padding": 5,
+  "autosize": "pad",
+  "data": [
+    {
+      "name": "tree",
+      "values": [
+        {
+          "id": "All",
+          "parent": null
+        },
+        {
+          "id": "Health",
+          "parent": "All"
+        },
+        {
+          "id": "Finance",
+          "parent": "All"
+        },
+        {
+          "id": "Telecom",
+          "parent": "All"
+        },
+        {
+          "id": "Tech",
+          "parent": "All"
+        },
+        {
+          "id": "Medibank",
+          "parent": "Health",
+          "value": 9.7
+        },
+        {
+          "id": "Latitude",
+          "parent": "Finance",
+          "value": 14
+        },
+        {
+          "id": "Optus",
+          "parent": "Telecom",
+          "value": 9.8
+        },
+        {
+          "id": "Canva",
+          "parent": "Tech",
+          "value": 139
+        }
+      ],
+      "transform": [
+        {
+          "type": "stratify",
+          "key": "id",
+          "parentKey": "parent"
+        },
+        {
+          "type": "pack",
+          "field": "value",
+          "sort": {
+            "field": "value",
+            "order": "descending"
+          },
+          "size": [
+            {
+              "signal": "width"
+            },
+            {
+              "signal": "height"
+            }
+          ],
+          "padding": 5
+        }
+      ]
+    },
+    {
+      "name": "nodes",
+      "source": "tree",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "!datum.children"
+        }
+      ]
+    },
+    {
+      "name": "labelNodes",
+      "source": "tree",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "!datum.children && datum.r >= 18"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "nodes",
+        "field": "parent"
+      },
+      "range": [
+        "#012A45",
+        "#2F6D8E",
+        "#6FBCC0",
+        "#8BB1B8",
+        "#5E8998"
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "type": "symbol",
+      "from": {
+        "data": "nodes"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "field": "x"
+          },
+          "y": {
+            "field": "y"
+          },
+          "size": {
+            "signal": "4 * datum.r * datum.r"
+          },
+          "fill": {
+            "scale": "color",
+            "field": "parent"
+          },
+          "fillOpacity": {
+            "value": 0.92
+          },
+          "stroke": {
+            "value": "#ffffff"
+          },
+          "strokeWidth": {
+            "value": 1
+          },
+          "tooltip": {
+            "signal": "datum.id + (datum.value ? ': ' + datum.value + 'M' : '')"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "labelNodes"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "field": "x"
+          },
+          "y": {
+            "field": "y"
+          },
+          "text": {
+            "signal": "length(datum.id) > 11 ? slice(datum.id,0,11) + '…' : datum.id"
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "middle"
+          },
+          "fill": {
+            "value": "#ffffff"
+          },
+          "fontSize": {
+            "signal": "clamp(10, datum.r / 3.1, 18)"
+          },
+          "fontWeight": {
+            "value": "700"
+          },
+          "limit": {
+            "signal": "max(0, datum.r * 1.7)"
+          },
+          "ellipsis": {
+            "value": "…"
+          }
+        }
+      }
+    }
+  ]
+}

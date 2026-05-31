@@ -1,0 +1,177 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 560,
+  "height": 320,
+  "padding": { "top": 40, "right": 10, "bottom": 10, "left": 10 },
+  "description": "Custom pulse idiom for annual cyber incident momentum.",
+  "data": {
+    "values": [
+      {
+        "year": "2019-20",
+        "incidents": 67000,
+        "note": "Baseline year"
+      },
+      {
+        "year": "2020-21",
+        "incidents": 76000,
+        "note": "Remote-work expansion"
+      },
+      {
+        "year": "2021-22",
+        "incidents": 76400,
+        "note": "Flat pressure"
+      },
+      {
+        "year": "2022-23",
+        "incidents": 94000,
+        "note": "Major breach surge"
+      },
+      {
+        "year": "2023-24",
+        "incidents": 87600,
+        "note": "Partial recovery"
+      }
+    ]
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "bar",
+        "cornerRadiusTopLeft": 8,
+        "cornerRadiusTopRight": 8,
+        "opacity": 0.35,
+        "color": "#9CBCC4"
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal",
+          "axis": {
+            "title": "Financial year",
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "field": "incidents",
+          "type": "quantitative",
+          "axis": {
+            "title": "Reported incidents"
+          }
+        },
+        "tooltip": [
+          {
+            "field": "year",
+            "title": "Year"
+          },
+          {
+            "field": "incidents",
+            "title": "Incidents"
+          },
+          {
+            "field": "note",
+            "title": "Context"
+          }
+        ]
+      }
+    },
+    {
+      "mark": {
+        "type": "point",
+        "filled": true,
+        "size": 190,
+        "color": "#012A45",
+        "stroke": "#ffffff",
+        "strokeWidth": 1.5
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal",
+          "axis": {
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "field": "incidents",
+          "type": "quantitative"
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum.year == '2022-23'"
+        }
+      ],
+      "mark": {
+        "type": "rule",
+        "strokeDash": [
+          4,
+          4
+        ],
+        "color": "#E86B6F",
+        "size": 2
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal",
+          "axis": {
+            "labelAngle": 0
+          }
+        }
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum.year == '2022-23'"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 10,
+        "dy": -5,
+        "fontSize": 12,
+        "fontWeight": 500,
+        "color": "#d15454",
+        "stroke": "#6e0d0b",
+        "strokeWidth": 0.5
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal",
+          "axis": {
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "field": "incidents",
+          "type": "quantitative"
+        },
+        "text": {
+          "value": "Breach wave pushed incidents to new highs"
+        }
+      }
+    }
+  ],
+  "config": {
+    "axis": {
+      "grid": false,
+      "domain": false,
+      "tickColor": "#D1D1D6",
+      "labelColor": "#3A3A3C",
+      "titleColor": "#3A3A3C"
+    }
+  },
+  "usermeta": {
+    "provenance": {
+      "source": "ACSC",
+      "period": "FY2019-20 to FY2023-24",
+      "reference_note": "Annual incident count trend baseline",
+      "status": "sourced_baseline"
+    }
+  }
+}

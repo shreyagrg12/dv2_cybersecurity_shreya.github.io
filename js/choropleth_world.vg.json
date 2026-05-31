@@ -1,0 +1,246 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 560,
+  "height": 320,
+  "projection": {
+    "type": "equirectangular"
+  },
+  "layer": [
+    {
+      "data": {
+        "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/world-110m.json",
+        "format": {
+          "type": "topojson",
+          "feature": "countries"
+        }
+      },
+      "mark": {
+        "type": "geoshape",
+        "fill": "#f4f7fb",
+        "stroke": "#7b93ab",
+        "strokeWidth": 0.8
+      }
+    },
+    {
+      "data": {
+        "url": "https://cdn.jsdelivr.net/npm/vega-datasets@2/data/world-110m.json",
+        "format": {
+          "type": "topojson",
+          "feature": "countries"
+        }
+      },
+      "transform": [
+        {
+          "lookup": "id",
+          "from": {
+            "data": {
+              "values": [
+                {
+                  "id": 36,
+                  "country": "Australia",
+                  "victims_per_million": 1220
+                },
+                {
+                  "id": 840,
+                  "country": "United States",
+                  "victims_per_million": 1494
+                },
+                {
+                  "id": 826,
+                  "country": "United Kingdom",
+                  "victims_per_million": 890
+                },
+                {
+                  "id": 124,
+                  "country": "Canada",
+                  "victims_per_million": 740
+                },
+                {
+                  "id": 276,
+                  "country": "Germany",
+                  "victims_per_million": 510
+                },
+                {
+                  "id": 250,
+                  "country": "France",
+                  "victims_per_million": 600
+                },
+                {
+                  "id": 356,
+                  "country": "India",
+                  "victims_per_million": 300
+                },
+                {
+                  "id": 76,
+                  "country": "Brazil",
+                  "victims_per_million": 420
+                },
+                {
+                  "id": 392,
+                  "country": "Japan",
+                  "victims_per_million": 390
+                }
+              ]
+            },
+            "key": "id",
+            "fields": [
+              "country",
+              "victims_per_million"
+            ]
+          }
+        },
+        {
+          "filter": "isValid(datum.victims_per_million)"
+        }
+      ],
+      "mark": {
+        "type": "geoshape",
+        "stroke": "#314a60",
+        "strokeWidth": 0.9
+      },
+      "encoding": {
+        "color": {
+          "field": "victims_per_million",
+          "type": "quantitative",
+          "title": "Victims per million",
+          "scale": {
+            "range": [
+              "#DCE5EB",
+              "#B8CBD8",
+              "#8FB0C2",
+              "#5D90AA",
+              "#2F6D8E",
+              "#012A45"
+            ]
+          }
+        },
+        "tooltip": [
+          {
+            "field": "country",
+            "type": "nominal",
+            "title": "Country"
+          },
+          {
+            "field": "victims_per_million",
+            "type": "quantitative",
+            "title": "Victims per million"
+          }
+        ]
+      }
+    },
+    {
+      "data": {
+        "values": [
+          {
+            "country": "Canada",
+            "label": "Canada",
+            "lon": -103,
+            "lat": 55,
+            "labelColor": "#ffffff"
+          },
+          {
+            "country": "United States",
+            "label": "United States",
+            "lon": -98,
+            "lat": 38,
+            "labelColor": "#ffffff"
+          },
+          {
+            "country": "United Kingdom",
+            "label": "UK",
+            "lon": -6,
+            "lat": 55.2,
+            "labelColor": "#1d1d1f"
+          },
+          {
+            "country": "France",
+            "label": "France",
+            "lon": -2.5,
+            "lat": 48.5,
+            "labelColor": "#1d1d1f"
+          },
+          {
+            "country": "Germany",
+            "label": "Germany",
+            "lon": 12.2,
+            "lat": 51.2,
+            "labelColor": "#1d1d1f"
+          },
+          {
+            "country": "Brazil",
+            "label": "Brazil",
+            "lon": -53,
+            "lat": -10,
+            "labelColor": "#1d1d1f"
+          },
+          {
+            "country": "India",
+            "label": "India",
+            "lon": 78.5,
+            "lat": 22.8,
+            "labelColor": "#1d1d1f"
+          },
+          {
+            "country": "Japan",
+            "label": "Japan",
+            "lon": 138,
+            "lat": 37,
+            "labelColor": "#1d1d1f"
+          },
+          {
+            "country": "Australia",
+            "label": "Australia",
+            "lon": 134.5,
+            "lat": -25.5,
+            "labelColor": "#ffffff"
+          }
+        ]
+      },
+      "mark": {
+        "type": "text",
+        "fontSize": 9,
+        "fontWeight": "700",
+        "align": "center",
+        "baseline": "middle"
+      },
+      "encoding": {
+        "longitude": {
+          "field": "lon",
+          "type": "quantitative"
+        },
+        "latitude": {
+          "field": "lat",
+          "type": "quantitative"
+        },
+        "text": {
+          "field": "label",
+          "type": "nominal"
+        },
+        "color": {
+          "field": "labelColor",
+          "type": "nominal",
+          "legend": null,
+          "scale": {
+            "domain": [
+              "#ffffff",
+              "#1d1d1f"
+            ],
+            "range": [
+              "#ffffff",
+              "#1d1d1f"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "config": {
+    "axis": {
+      "grid": false,
+      "domain": false,
+      "tickColor": "#D1D1D6",
+      "labelColor": "#3A3A3C",
+      "titleColor": "#3A3A3C"
+    }
+  }
+}

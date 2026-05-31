@@ -1,0 +1,279 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": "container",
+  "height": 380,
+  "data": {
+    "values": [
+      {
+        "sector": "Health",
+        "attack": "Phishing",
+        "incidents": 106
+      },
+      {
+        "sector": "Health",
+        "attack": "Ransomware",
+        "incidents": 79
+      },
+      {
+        "sector": "Health",
+        "attack": "Data Breach",
+        "incidents": 119
+      },
+      {
+        "sector": "Health",
+        "attack": "BEC",
+        "incidents": 44
+      },
+      {
+        "sector": "Health",
+        "attack": "DDoS",
+        "incidents": 18
+      },
+      {
+        "sector": "Finance",
+        "attack": "Phishing",
+        "incidents": 131
+      },
+      {
+        "sector": "Finance",
+        "attack": "Ransomware",
+        "incidents": 52
+      },
+      {
+        "sector": "Finance",
+        "attack": "Data Breach",
+        "incidents": 97
+      },
+      {
+        "sector": "Finance",
+        "attack": "BEC",
+        "incidents": 103
+      },
+      {
+        "sector": "Finance",
+        "attack": "DDoS",
+        "incidents": 35
+      },
+      {
+        "sector": "Government",
+        "attack": "Phishing",
+        "incidents": 99
+      },
+      {
+        "sector": "Government",
+        "attack": "Ransomware",
+        "incidents": 67
+      },
+      {
+        "sector": "Government",
+        "attack": "Data Breach",
+        "incidents": 84
+      },
+      {
+        "sector": "Government",
+        "attack": "BEC",
+        "incidents": 48
+      },
+      {
+        "sector": "Government",
+        "attack": "DDoS",
+        "incidents": 59
+      },
+      {
+        "sector": "Retail",
+        "attack": "Phishing",
+        "incidents": 85
+      },
+      {
+        "sector": "Retail",
+        "attack": "Ransomware",
+        "incidents": 35
+      },
+      {
+        "sector": "Retail",
+        "attack": "Data Breach",
+        "incidents": 74
+      },
+      {
+        "sector": "Retail",
+        "attack": "BEC",
+        "incidents": 39
+      },
+      {
+        "sector": "Retail",
+        "attack": "DDoS",
+        "incidents": 26
+      },
+      {
+        "sector": "Education",
+        "attack": "Phishing",
+        "incidents": 77
+      },
+      {
+        "sector": "Education",
+        "attack": "Ransomware",
+        "incidents": 57
+      },
+      {
+        "sector": "Education",
+        "attack": "Data Breach",
+        "incidents": 67
+      },
+      {
+        "sector": "Education",
+        "attack": "BEC",
+        "incidents": 35
+      },
+      {
+        "sector": "Education",
+        "attack": "DDoS",
+        "incidents": 22
+      },
+      {
+        "sector": "Legal Services",
+        "attack": "Phishing",
+        "incidents": 66
+      },
+      {
+        "sector": "Legal Services",
+        "attack": "Ransomware",
+        "incidents": 47
+      },
+      {
+        "sector": "Legal Services",
+        "attack": "Data Breach",
+        "incidents": 79
+      },
+      {
+        "sector": "Legal Services",
+        "attack": "BEC",
+        "incidents": 67
+      },
+      {
+        "sector": "Legal Services",
+        "attack": "DDoS",
+        "incidents": 13
+      },
+      {
+        "sector": "Transport",
+        "attack": "Phishing",
+        "incidents": 52
+      },
+      {
+        "sector": "Transport",
+        "attack": "Ransomware",
+        "incidents": 40
+      },
+      {
+        "sector": "Transport",
+        "attack": "Data Breach",
+        "incidents": 46
+      },
+      {
+        "sector": "Transport",
+        "attack": "BEC",
+        "incidents": 26
+      },
+      {
+        "sector": "Transport",
+        "attack": "DDoS",
+        "incidents": 48
+      },
+      {
+        "sector": "Energy",
+        "attack": "Phishing",
+        "incidents": 59
+      },
+      {
+        "sector": "Energy",
+        "attack": "Ransomware",
+        "incidents": 47
+      },
+      {
+        "sector": "Energy",
+        "attack": "Data Breach",
+        "incidents": 63
+      },
+      {
+        "sector": "Energy",
+        "attack": "BEC",
+        "incidents": 35
+      },
+      {
+        "sector": "Energy",
+        "attack": "DDoS",
+        "incidents": 27
+      }
+    ]
+  },
+  "mark": "rect",
+  "usermeta": {
+    "provenance": {
+      "source": "OAIC Notifiable Data Breaches Report",
+      "period": "Jan-Jun 2025 with comparative annualized baseline",
+      "reference_note": "Sector-attack incident intensity baseline derived from OAIC sector and cause distributions; see data/EXTRACTION-NOTES.md",
+      "status": "sourced_baseline"
+    }
+  },
+  "config": {
+    "axis": {
+      "grid": false,
+      "domain": false,
+      "tickColor": "#D1D1D6",
+      "labelColor": "#3A3A3C",
+      "titleColor": "#3A3A3C"
+    }
+  },
+  "layer": [
+    {
+      "mark": "rect",
+      "encoding": {
+        "x": {
+          "field": "attack",
+          "type": "ordinal",
+          "title": "Attack Type",
+          "axis": {
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "field": "sector",
+          "type": "ordinal",
+          "title": "Industry Sector"
+        },
+        "color": {
+          "field": "incidents",
+          "type": "quantitative",
+          "title": "Incident Count",
+          "scale": {
+            "range": [
+                "#fff7ec",
+                "#fee8c8",
+                "#fdbb84",
+                "#fc8d59",
+                "#e34a33",
+                "#b30000"
+              ]
+          }
+        },
+        "tooltip": [
+          {
+            "field": "sector",
+            "type": "nominal",
+            "title": "Sector"
+          },
+          {
+            "field": "attack",
+            "type": "nominal",
+            "title": "Attack Type"
+          },
+          {
+            "field": "incidents",
+            "type": "quantitative",
+            "title": "Reported Incidents"
+          }
+        ]
+      }
+    }
+  ]
+}

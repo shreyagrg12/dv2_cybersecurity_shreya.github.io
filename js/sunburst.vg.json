@@ -1,0 +1,328 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Sunburst map using partition transform.",
+  "width": 560,
+  "height": 360,
+  "padding": 0,
+  "autosize": "pad",
+  "signals": [
+    {
+      "name": "radius",
+      "update": "min(width, height) / 2 - 2"
+    }
+  ],
+  "data": [
+    {
+      "name": "tree",
+      "values": [
+        {
+          "id": "All",
+          "parent": null
+        },
+        {
+          "id": "Malicious",
+          "parent": "All"
+        },
+        {
+          "id": "Human error",
+          "parent": "All"
+        },
+        {
+          "id": "System faults",
+          "parent": "All"
+        },
+        {
+          "id": "Phishing",
+          "parent": "Malicious",
+          "value": 142
+        },
+        {
+          "id": "Credential theft",
+          "parent": "Malicious",
+          "value": 64
+        },
+        {
+          "id": "Ransomware",
+          "parent": "Malicious",
+          "value": 91
+        },
+        {
+          "id": "Hacking",
+          "parent": "Malicious",
+          "value": 78
+        },
+        {
+          "id": "Email mis-send",
+          "parent": "Human error",
+          "value": 126
+        },
+        {
+          "id": "Improper disposal",
+          "parent": "Human error",
+          "value": 100
+        },
+        {
+          "id": "Misconfiguration",
+          "parent": "System faults",
+          "value": 52
+        },
+        {
+          "id": "Outage exposure",
+          "parent": "System faults",
+          "value": 38
+        }
+      ],
+      "transform": [
+        {
+          "type": "stratify",
+          "key": "id",
+          "parentKey": "parent"
+        },
+        {
+          "type": "partition",
+          "field": "value",
+          "sort": {
+            "field": "value",
+            "order": "descending"
+          },
+          "size": [
+            6.283185307179586,
+            {
+              "signal": "radius"
+            }
+          ],
+          "as": [
+            "a0",
+            "r0",
+            "a1",
+            "r1",
+            "depth",
+            "children"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nodes",
+      "source": "tree",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "datum.depth > 0"
+        }
+      ]
+    },
+    {
+      "name": "outerLabels",
+      "source": "tree",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "datum.depth == 2"
+        },
+        {
+          "type": "formula",
+          "as": "midAngle",
+          "expr": "(datum.a0 + datum.a1) / 2"
+        },
+        {
+          "type": "formula",
+          "as": "midRadius",
+          "expr": "(datum.r0 + datum.r1) / 2"
+        },
+        {
+          "type": "formula",
+          "as": "angleSpan",
+          "expr": "datum.a1 - datum.a0"
+        },
+        {
+          "type": "filter",
+          "expr": "datum.angleSpan >= 0.18"
+        },
+        {
+          "type": "formula",
+          "as": "label",
+          "expr": "datum.id === 'Improper disposal' ? 'Improper\\ndisposal' : datum.id === 'Email mis-send' ? 'Email\\nmis-send' : (length(datum.id) > 16 ? slice(datum.id,0,16)+'…' : datum.id)"
+        }
+      ]
+    },
+    {
+      "name": "innerLabels",
+      "source": "tree",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "datum.depth == 1"
+        },
+        {
+          "type": "formula",
+          "as": "midAngle",
+          "expr": "(datum.a0 + datum.a1) / 2"
+        },
+        {
+          "type": "formula",
+          "as": "midRadius",
+          "expr": "(datum.r0 + datum.r1) / 2"
+        },
+        {
+          "type": "formula",
+          "as": "label",
+          "expr": "datum.id === 'Human error' ? 'Human\\nerror' : datum.id === 'System faults' ? 'System\\nfaults' : datum.id"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "nodes",
+        "field": "parent"
+      },
+      "range": [
+        "#012A45",
+        "#2F6D8E",
+        "#6FBCC0",
+        "#8BB1B8",
+        "#E86B6F",
+        "#8FA2AD"
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "type": "arc",
+      "from": {
+        "data": "nodes"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "signal": "width / 2"
+          },
+          "y": {
+            "signal": "height / 2"
+          },
+          "startAngle": {
+            "field": "a0"
+          },
+          "endAngle": {
+            "field": "a1"
+          },
+          "innerRadius": {
+            "field": "r0"
+          },
+          "outerRadius": {
+            "field": "r1"
+          },
+          "fill": {
+            "scale": "color",
+            "field": "parent"
+          },
+          "stroke": {
+            "value": "#ffffff"
+          },
+          "strokeWidth": {
+            "value": 1
+          },
+          "tooltip": {
+            "signal": "datum.id + ': ' + (datum.value || 0)"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "innerLabels"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "signal": "width/2 + cos(datum.midAngle - PI/2) * datum.midRadius"
+          },
+          "y": {
+            "signal": "height/2 + sin(datum.midAngle - PI/2) * datum.midRadius"
+          },
+          "text": {
+            "field": "label"
+          },
+          "lineBreak": {
+            "value": "\n"
+          },
+          "lineHeight": {
+            "value": 13
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "middle"
+          },
+          "fill": {
+            "value": "#ffffff"
+          },
+          "stroke": {
+            "value": "#012A45"
+          },
+          "strokeWidth": {
+            "value": 0.6
+          },
+          "fontSize": {
+            "value": 13
+          },
+          "fontWeight": {
+            "value": "700"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "outerLabels"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "signal": "width/2 + cos(datum.midAngle - PI/2) * datum.midRadius"
+          },
+          "y": {
+            "signal": "height/2 + sin(datum.midAngle - PI/2) * datum.midRadius"
+          },
+          "text": {
+            "field": "label"
+          },
+          "lineBreak": {
+            "value": "\n"
+          },
+          "lineHeight": {
+            "value": 12
+          },
+          "align": {
+            "value": "center"
+          },
+          "baseline": {
+            "value": "middle"
+          },
+          "fill": {
+            "signal": "datum.parent === 'Malicious' ? '#ffffff' : '#15384d'"
+          },
+          "stroke": {
+            "signal": "datum.parent === 'Malicious' ? '#012A45' : '#e7f0f8'"
+          },
+          "strokeWidth": {
+            "value": 0.45
+          },
+          "fontSize": {
+            "value": 11
+          },
+          "fontWeight": {
+            "value": "700"
+          }
+        }
+      }
+    }
+  ]
+}

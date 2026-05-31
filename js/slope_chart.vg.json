@@ -1,0 +1,183 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": 560,
+  "height": 320,
+  "data": {
+    "values": [
+      {
+        "sector": "Health",
+        "period": "2023",
+        "rank": 1
+      },
+      {
+        "sector": "Health",
+        "period": "2025",
+        "rank": 2
+      },
+      {
+        "sector": "Finance",
+        "period": "2023",
+        "rank": 2
+      },
+      {
+        "sector": "Finance",
+        "period": "2025",
+        "rank": 1
+      },
+      {
+        "sector": "Government",
+        "period": "2023",
+        "rank": 3
+      },
+      {
+        "sector": "Government",
+        "period": "2025",
+        "rank": 3
+      },
+      {
+        "sector": "Education",
+        "period": "2023",
+        "rank": 4
+      },
+      {
+        "sector": "Education",
+        "period": "2025",
+        "rank": 5
+      },
+      {
+        "sector": "Retail",
+        "period": "2023",
+        "rank": 5
+      },
+      {
+        "sector": "Retail",
+        "period": "2025",
+        "rank": 4
+      }
+    ]
+  },
+  "layer": [
+    {
+      "mark": {
+        "type": "line",
+        "strokeWidth": 3,
+        "point": {
+          "filled": true,
+          "size": 110
+        }
+      },
+      "encoding": {
+        "x": {
+          "field": "period",
+          "type": "ordinal",
+          "sort": [
+            "2023",
+            "2025"
+          ],
+          "axis": {
+            "title": null,
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "field": "rank",
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              5.5,
+              0.5
+            ]
+          },
+          "axis": {
+            "title": "Rank (1 = highest)"
+          }
+        },
+        "color": {
+          "field": "sector",
+          "type": "nominal",
+          "title": "Sector",
+          "scale": {
+            "range": [
+              "#012A45",
+              "#2F6D8E",
+              "#6FBCC0",
+              "#8BB1B8",
+              "#E86B6F"
+            ]
+          }
+        },
+        "detail": {
+          "field": "sector"
+        },
+        "tooltip": [
+          {
+            "field": "sector",
+            "type": "nominal"
+          },
+          {
+            "field": "period",
+            "type": "nominal"
+          },
+          {
+            "field": "rank",
+            "type": "quantitative"
+          }
+        ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum.period == '2025'"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "align": "left",
+        "dx": 8,
+        "fontSize": 20,
+        "fontWeight": "bold"
+      },
+      "encoding": {
+        "x": {
+          "field": "period",
+          "type": "ordinal",
+          "sort": [
+            "2023",
+            "2025"
+          ],
+          "axis": {
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "field": "rank",
+          "type": "quantitative",
+          "scale": {
+            "domain": [
+              5.5,
+              0.5
+            ]
+          }
+        },
+        "text": {
+          "field": "sector"
+        },
+        "color": {
+          "field": "sector",
+          "type": "nominal",
+          "legend": null
+        }
+      }
+    }
+  ],
+  "config": {
+    "axis": {
+      "grid": false,
+      "domain": false,
+      "tickColor": "#D1D1D6",
+      "labelColor": "#3A3A3C",
+      "titleColor": "#3A3A3C"
+    }
+  }
+}

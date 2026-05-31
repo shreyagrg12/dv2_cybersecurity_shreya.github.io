@@ -1,0 +1,242 @@
+{
+  "$schema": "https://vega.github.io/schema/vega/v5.json",
+  "description": "Treemap of incident hierarchy.",
+  "width": 560,
+  "height": 320,
+  "padding": 5,
+  "autosize": "pad",
+  "data": [
+    {
+      "name": "tree",
+      "values": [
+        {
+          "id": "root",
+          "parent": null
+        },
+        {
+          "id": "Fraud",
+          "parent": "root"
+        },
+        {
+          "id": "Hacking",
+          "parent": "root"
+        },
+        {
+          "id": "Malicious attack",
+          "parent": "root"
+        },
+        {
+          "id": "System fault",
+          "parent": "root"
+        },
+        {
+          "id": "Human error",
+          "parent": "root"
+        },
+        {
+          "id": "BEC",
+          "parent": "Fraud",
+          "value": 940
+        },
+        {
+          "id": "Identity theft",
+          "parent": "Fraud",
+          "value": 810
+        },
+        {
+          "id": "Payment fraud",
+          "parent": "Fraud",
+          "value": 740
+        },
+        {
+          "id": "Credential stuffing",
+          "parent": "Hacking",
+          "value": 980
+        },
+        {
+          "id": "Exploit",
+          "parent": "Hacking",
+          "value": 920
+        },
+        {
+          "id": "DDoS",
+          "parent": "Hacking",
+          "value": 860
+        },
+        {
+          "id": "Ransomware",
+          "parent": "Malicious attack",
+          "value": 790
+        },
+        {
+          "id": "Malware",
+          "parent": "Malicious attack",
+          "value": 660
+        },
+        {
+          "id": "Insider misuse",
+          "parent": "Malicious attack",
+          "value": 610
+        },
+        {
+          "id": "Misconfiguration",
+          "parent": "System fault",
+          "value": 420
+        },
+        {
+          "id": "Service outage",
+          "parent": "System fault",
+          "value": 360
+        },
+        {
+          "id": "Lost device",
+          "parent": "Human error",
+          "value": 310
+        },
+        {
+          "id": "Wrong recipient",
+          "parent": "Human error",
+          "value": 470
+        }
+      ],
+      "transform": [
+        {
+          "type": "stratify",
+          "key": "id",
+          "parentKey": "parent"
+        },
+        {
+          "type": "treemap",
+          "field": "value",
+          "sort": {
+            "field": "value"
+          },
+          "round": true,
+          "paddingInner": 1,
+          "size": [
+            {
+              "signal": "width"
+            },
+            {
+              "signal": "height"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "nodes",
+      "source": "tree",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "datum.depth > 0"
+        }
+      ]
+    },
+    {
+      "name": "leafLabels",
+      "source": "tree",
+      "transform": [
+        {
+          "type": "filter",
+          "expr": "!datum.children && (datum.x1-datum.x0) > 55 && (datum.y1-datum.y0) > 24"
+        }
+      ]
+    }
+  ],
+  "scales": [
+    {
+      "name": "color",
+      "type": "ordinal",
+      "domain": {
+        "data": "nodes",
+        "field": "parent"
+      },
+      "range": [
+        "#012A45",
+        "#2F6D8E",
+        "#6FBCC0",
+        "#8BB1B8",
+        "#E86B6F",
+        "#8FA2AD"
+      ]
+    }
+  ],
+  "marks": [
+    {
+      "type": "rect",
+      "from": {
+        "data": "nodes"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "field": "x0"
+          },
+          "y": {
+            "field": "y0"
+          },
+          "x2": {
+            "field": "x1"
+          },
+          "y2": {
+            "field": "y1"
+          },
+          "fill": {
+            "scale": "color",
+            "field": "parent"
+          },
+          "stroke": {
+            "value": "#e6eef5"
+          },
+          "strokeWidth": {
+            "value": 1
+          },
+          "tooltip": {
+            "signal": "datum.id + ': ' + (datum.value || 0)"
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "from": {
+        "data": "leafLabels"
+      },
+      "encode": {
+        "update": {
+          "x": {
+            "field": "x0",
+            "offset": 8
+          },
+          "y": {
+            "field": "y0",
+            "offset": 16
+          },
+          "text": {
+            "field": "id"
+          },
+          "fill": {
+            "value": "#ffffff"
+          },
+          "fontSize": {
+            "value": 12
+          },
+          "fontWeight": {
+            "value": "700"
+          },
+          "limit": {
+            "signal": "max(0, datum.x1 - datum.x0 - 10)"
+          },
+          "ellipsis": {
+            "value": "…"
+          },
+          "baseline": {
+            "value": "top"
+          }
+        }
+      }
+    }
+  ]
+}

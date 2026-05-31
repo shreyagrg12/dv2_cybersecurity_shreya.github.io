@@ -1,0 +1,265 @@
+{
+  "$schema": "https://vega.github.io/schema/vega-lite/v5.json",
+  "width": "container",
+  "height": 380,
+  "data": {
+    "values": [
+      {
+        "year": "2019-20",
+        "category": "Business Email Compromise",
+        "losses": 154
+      },
+      {
+        "year": "2019-20",
+        "category": "Ransomware",
+        "losses": 41
+      },
+      {
+        "year": "2019-20",
+        "category": "Online Banking Fraud",
+        "losses": 110
+      },
+      {
+        "year": "2019-20",
+        "category": "Identity Theft",
+        "losses": 66
+      },
+      {
+        "year": "2019-20",
+        "category": "Online Shopping Fraud",
+        "losses": 55
+      },
+      {
+        "year": "2020-21",
+        "category": "Business Email Compromise",
+        "losses": 245
+      },
+      {
+        "year": "2020-21",
+        "category": "Ransomware",
+        "losses": 74
+      },
+      {
+        "year": "2020-21",
+        "category": "Online Banking Fraud",
+        "losses": 130
+      },
+      {
+        "year": "2020-21",
+        "category": "Identity Theft",
+        "losses": 91
+      },
+      {
+        "year": "2020-21",
+        "category": "Online Shopping Fraud",
+        "losses": 79
+      },
+      {
+        "year": "2021-22",
+        "category": "Business Email Compromise",
+        "losses": 107
+      },
+      {
+        "year": "2021-22",
+        "category": "Ransomware",
+        "losses": 107
+      },
+      {
+        "year": "2021-22",
+        "category": "Online Banking Fraud",
+        "losses": 154
+      },
+      {
+        "year": "2021-22",
+        "category": "Identity Theft",
+        "losses": 98
+      },
+      {
+        "year": "2021-22",
+        "category": "Online Shopping Fraud",
+        "losses": 83
+      },
+      {
+        "year": "2022-23",
+        "category": "Business Email Compromise",
+        "losses": 95
+      },
+      {
+        "year": "2022-23",
+        "category": "Ransomware",
+        "losses": 86
+      },
+      {
+        "year": "2022-23",
+        "category": "Online Banking Fraud",
+        "losses": 183
+      },
+      {
+        "year": "2022-23",
+        "category": "Identity Theft",
+        "losses": 116
+      },
+      {
+        "year": "2022-23",
+        "category": "Online Shopping Fraud",
+        "losses": 107
+      },
+      {
+        "year": "2023-24",
+        "category": "Business Email Compromise",
+        "losses": 104
+      },
+      {
+        "year": "2023-24",
+        "category": "Ransomware",
+        "losses": 98
+      },
+      {
+        "year": "2023-24",
+        "category": "Online Banking Fraud",
+        "losses": 200
+      },
+      {
+        "year": "2023-24",
+        "category": "Identity Theft",
+        "losses": 135
+      },
+      {
+        "year": "2023-24",
+        "category": "Online Shopping Fraud",
+        "losses": 130
+      },
+      {
+        "year": "2024-25",
+        "category": "Business Email Compromise",
+        "losses": 121
+      },
+      {
+        "year": "2024-25",
+        "category": "Ransomware",
+        "losses": 96
+      },
+      {
+        "year": "2024-25",
+        "category": "Online Banking Fraud",
+        "losses": 207
+      },
+      {
+        "year": "2024-25",
+        "category": "Identity Theft",
+        "losses": 132
+      },
+      {
+        "year": "2024-25",
+        "category": "Online Shopping Fraud",
+        "losses": 127
+      }
+    ]
+  },
+  "mark": "bar",
+  "usermeta": {
+    "provenance": {
+      "source": "ACSC Annual Cyber Threat Report",
+      "period": "FY2019-20 to FY2023-24",
+      "reference_note": "Category loss estimates aligned to ACSC annual trend narrative; see data/EXTRACTION-NOTES.md",
+      "status": "sourced_baseline"
+    }
+  },
+  "config": {
+    "axis": {
+      "grid": false,
+      "domain": false,
+      "tickColor": "#D1D1D6",
+      "labelColor": "#3A3A3C",
+      "titleColor": "#3A3A3C"
+    }
+  },
+  "layer": [
+    {
+      "mark": "bar",
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal",
+          "title": "Financial Year",
+          "scale": {
+            "paddingInner": 0.3,
+            "paddingOuter": 0.15
+          },
+          "axis": {
+            "labelAngle": 0
+          }
+        },
+        "y": {
+          "aggregate": "sum",
+          "field": "losses",
+          "type": "quantitative",
+          "title": "Total Losses (AUD millions)"
+        },
+        "color": {
+          "field": "category",
+          "type": "nominal",
+          "title": "Crime Category",
+          "legend": {
+            "orient": "bottom",
+            "columns": 3
+          },
+          "scale": {
+            "range": [
+              "#012A45",
+              "#6FBCC0",
+              "#E86B6F",
+              "#8FA2AD",
+              "#2F6D8E"
+            ]
+          }
+        },
+        "tooltip": [
+          {
+            "field": "year",
+            "type": "ordinal",
+            "title": "Year"
+          },
+          {
+            "field": "category",
+            "type": "nominal",
+            "title": "Category"
+          },
+          {
+            "field": "losses",
+            "type": "quantitative",
+            "title": "Losses (AUD M)"
+          }
+        ]
+      }
+    },
+    {
+      "transform": [
+        {
+          "filter": "datum.year == '2024-25' && datum.category == 'Online Banking Fraud'"
+        }
+      ],
+      "mark": {
+        "type": "text",
+        "dy": -10,
+        "fontSize": 11,
+        "fontWeight": "700",
+        "color": "#E86B6F"
+      },
+      "encoding": {
+        "x": {
+          "field": "year",
+          "type": "ordinal"
+        },
+        "y": {
+          "aggregate": "sum",
+          "field": "losses",
+          "type": "quantitative"
+        },
+        "text": {
+          "value": "Latest peak mix"
+        }
+      }
+    }
+  ]
+}
